@@ -1,153 +1,125 @@
-# pt-ffmpeg-bridge
+# ponte pt-ffmpeg
 
-An open-source, FFmpeg-backed drop-in replacement for the QuickTime helper that Pro Tools uses to
-import audio it can't read natively. It removes the dependency on QuickTime 7 for Windows (abandoned
-in 2016, with unpatched vulnerabilities) and lets the Import Audio dialog accept anything FFmpeg
-decodes: FLAC, OGG Vorbis, Opus, WavPack, WMA, AC-3/E-AC-3, DTS, TTA, Matroska/WebM, ALAC, AAC/M4A,
-MP4/MOV audio, multichannel, 24-bit/high-sample-rate, … (see [Formats](#formats)).
+Um substituto de código aberto apoiado por FFmpeg para o auxiliar QuickTime que o Pro Tools usa para importar áudio que não pode ser lido nativamente. Ele remove a dependência do QuickTime 7 para Windows (abandonado em 2016, com vulnerabilidades não corrigidas) e permite que a caixa de diálogo Importar áudio aceite qualquer coisa que o FFmpeg decodifica: FLAC, OGG Vorbis, Opus, WavPack, WMA, AC-3/E-AC-3, DTS, TTA, Matroska/WebM, ALAC, AAC/M4A, áudio MP4/MOV, multicanal, Taxa de amostragem de 24 bits/alta,… (consulte [Formats](#formats) ).
 
-Tested live with Pro Tools 12.5 on Windows 10: FLAC, ALAC, AAC/M4A, MP4/MOV audio, OGG, Opus, WavPack
-and MP3 import through the normal Import Audio dialog. A 31-minute 24-bit FLAC imports bit-exact at its
-exact length, and 5.1 files land in the right channels.
+Testado ao vivo com Pro Tools 12.5 no Windows 10: FLAC, ALAC, AAC/M4A, áudio MP4/MOV, OGG, Opus, WavPack e importação de MP3 através da caixa de diálogo normal Importar áudio. Um FLAC de 24 bits de 31 minutos importa bits exatos em sua duração exata e os arquivos 5.1 chegam aos canais certos.
 
-## Formats
+## Formatos
 
-### Newly supported: Pro Tools could not import these through QuickTime
+### Recentemente suportado: o Pro Tools não pôde importá-los através do QuickTime
 
-| Format | Files | With QuickTime 7 | With pt-ffmpeg-bridge |
+| Formatar | Arquivos | Com QuickTime 7 | Com ponte pt-ffmpeg |
 |---|---|---|---|
-| **FLAC** (16/24-bit, up to 96 kHz, 5.1) | `.flac` | ❌ "unreadable by Pro Tools" | ✅ imported, bit-exact |
-| **Ogg Vorbis** | `.ogg` | ❌ unreadable | ✅ imported |
-| **Opus** | `.opus` | ❌ unreadable | ✅ imported |
-| **FLAC in MP4** | `.mp4`, `.m4a` | ❌ unreadable | ✅ imported, bit-exact |
-| **Opus in MP4** | `.mp4` | ❌ unreadable | ✅ imported |
-| **WavPack** | `.wv` | ❌ no decoder | ✅ imported |
-| **WMA** | `.wma` | ❌ no decoder | 🧪 decoded |
-| **AC-3 / E-AC-3** (Dolby Digital / Plus) | `.ac3`, `.eac3` | ❌ no decoder | 🧪 decoded |
-| **DTS** | `.dts` | ❌ no decoder | 🧪 decoded |
-| **TTA** (True Audio) | `.tta` | ❌ no decoder | 🧪 decoded, bit-exact |
-| **Matroska / WebM audio** (Vorbis, Opus, FLAC…) | `.mka`, `.mkv`, `.webm` | ❌ no decoder | 🧪 decoded |
-| **Wave64** | `.w64` | ❌ no decoder | 🧪 decoded |
-| **CAF** (Core Audio Format), **MPEG-1 Layer II** | `.caf`, `.mp2` | not tested | 🧪 decoded |
+| **FLAC** (16/24 bits, até 96 kHz, 5.1) | `.flac` | ❌ "ilegível pelo Pro Tools" | ✅ importado, bit exato |
+| **Ogg Vorbis** | `.ogg` | ❌ ilegível | ✅ importado |
+| **Opus** | `.opus` | ❌ ilegível | ✅ importado |
+| **FLAC em MP4** | `.mp4`, `.m4a` | ❌ ilegível | ✅ importado, bit exato |
+| **Opus em MP4** | `.mp4` | ❌ ilegível | ✅ importado |
+| **WavPack** | `.wv` | ❌ sem decodificador | ✅ importado |
+| **WMA** | `.wma` | ❌ sem decodificador | 🧪 decodificado |
+| **AC-3/E-AC-3** (Dolby Digital/Plus) | `.ac3`, `.eac3` | ❌ sem decodificador | 🧪 decodificado |
+| **DTS** | `.dts` | ❌ sem decodificador | 🧪 decodificado |
+| **TTA** (Áudio Verdadeiro) | `.tta` | ❌ sem decodificador | 🧪 decodificado, bit exato |
+| **Áudio Matroska/WebM** (Vorbis, Opus, FLAC…) | `.mka`, `.mkv`, `.webm` | ❌ sem decodificador | 🧪 decodificado |
+| **Onda64** | `.w64` | ❌ sem decodificador | 🧪 decodificado |
+| **CAF**(formato de áudio principal),**MPEG-1 Layer II** | `.caf`, `.mp2` | não testado | 🧪 decodificado |
 
-### Supported before, now better
+### Suportado antes, agora melhor
 
-| Format | With QuickTime 7 | With pt-ffmpeg-bridge |
+| Formatar | Com QuickTime 7 | Com ponte pt-ffmpeg |
 |---|---|---|
-| **AAC** (`.m4a`, `.mp4`, `.aac`), **audio from `.mov`** | 16-bit only; first 2112 samples dropped; +0.4% silent tail | ✅ 24-bit; encoder delay handled from the edit list; exact length |
-| **ALAC** (`.m4a`) | +0.4% silent tail (7.5 s on 31 min) | ✅ bit-exact at the exact length |
-| **Multichannel** (5.1) | n/a for the formats above | ✅ correct Pro Tools channel order (L C R Ls Rs LFE) |
+| **AAC**( `.m4a `, `.mp4 `, `.aac ` ),**áudio de `.mov`** | Somente 16 bits; as primeiras 2.112 amostras descartadas; +0,4% de cauda silenciosa | ✅ 24 bits; atraso do codificador tratado na lista de edição; comprimento exato |
+| **ALAC** ( `.m4a` ) | +0,4% de cauda silenciosa (7,5 s em 31 min) | ✅ bit exato no comprimento exato |
+| **Multicanal** (5.1) | n/a para os formatos acima | ✅ ordem correta dos canais do Pro Tools (L C R Ls Rs LFE) |
 
-✅ = imported in Pro Tools 12.5 and checked against the source. 🧪 = decoded by the bridge in the automated
-end-to-end test (`tools/verify_server.py`: same calls Pro Tools makes, output compared with a direct FFmpeg
-decode); Pro Tools routes these extensions to the bridge the same way, but they have not been imported
-live yet. "Unreadable" is what QuickTime answered in a captured Pro Tools session. Anything else FFmpeg
-decodes (APE, AMR, DSD, …) should work too. WAV, AIFF and MP3 are still read by Pro Tools itself.
+✅ = importado no Pro Tools 12.5 e verificado na fonte. 🧪 = decodificado pela ponte no teste automatizado ponta a ponta ( `tools/verify_server.py`: mesmas chamadas feitas pelo Pro Tools, saída comparada com uma decodificação direta do FFmpeg); O Pro Tools roteia essas extensões para a ponte da mesma maneira, mas elas ainda não foram importadas ao vivo. “Ilegível” foi o que o QuickTime respondeu em uma sessão capturada do Pro Tools. Qualquer outra coisa que o FFmpeg decodifica (APE, AMR, DSD,…) também deve funcionar. WAV, AIFF e MP3 ainda são lidos pelo próprio Pro Tools.
 
-## How it works
+## Como funciona
 
-Pro Tools never calls QuickTime directly. It launches `QuickTimeServer\ProToolsQuickTimeServer.exe`
-and talks to it over named pipes using a protobuf protocol; decoded PCM comes back through shared
-memory. Any file Pro Tools' own readers don't recognize is sent to that helper. This project
-re-implements the helper's audio side with `ffprobe`/`ffmpeg`, so no QuickTime code runs at all.
-The protocol is documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+O Pro Tools nunca chama o QuickTime diretamente. Ele inicia `QuickTimeServer\ProToolsQuickTimeServer.exe ` e se comunica com ele por meio de pipes nomeados usando um protocolo protobuf; PCM decodificado volta através da memória compartilhada. Qualquer arquivo que os leitores do Pro Tools não reconheçam é enviado para esse auxiliar. Este projeto reimplementa o lado de áudio do auxiliar com ` ffprobe ` / ` ffmpeg`, portanto, nenhum código QuickTime é executado. O protocolo está documentado em [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
-Decoding details:
+Detalhes de decodificação:
 
-- Sample-accurate: the requested stream is decoded once to a temporary PCM cache and served by
-  sample range. Encoder delay is handled by FFmpeg from the file's edit list (QuickTime blindly
-  dropped 2112 samples from AAC).
-- Output is exactly what Pro Tools asks for (bit depth, endianness, sample rate). Resampling uses
-  SoX (`soxr`, precision 28); reducing to 16-bit applies TPDF dither; lossless → same-or-higher bit
-  depth is bit-exact.
-- Pro Tools requests whatever sample size the server reports, so everything except 16-bit lossless
-  sources is reported as 24-bit (QuickTime reported AAC as 16-bit, capping lossy imports at 16 bits).
-- Files whose container states an exact length are imported at exactly that length. QuickTime
-  called every track VBR, and Pro Tools pads VBR imports by 0.4% (7.5 s of silence on a 31-minute file).
-- Multichannel audio is reordered to Pro Tools' film order (L C R Ls Rs LFE).
+- Amostra precisa: o fluxo solicitado é decodificado uma vez em um cache PCM temporário e servido por
+intervalo de amostra. O atraso do codificador é tratado pelo FFmpeg na lista de edição do arquivo (o QuickTime eliminou cegamente 2.112 amostras do AAC).
+- A saída é exatamente o que o Pro Tools pede (profundidade de bits, endianness, taxa de amostragem). Usos de reamostragem
+SoX ( `soxr`, precisão 28); reduzir para 16 bits aplica pontilhamento TPDF; sem perdas → profundidade de bits igual ou superior é exata em termos de bits.
+- O Pro Tools solicita qualquer tamanho de amostra que o servidor reporte, portanto, tudo, exceto 16 bits sem perdas
+as fontes são relatadas como 24 bits (o QuickTime relatou AAC como 16 bits, limitando as importações com perdas a 16 bits).
+- Os arquivos cujo contêiner indica um comprimento exato são importados exatamente nesse comprimento. QuickTime
+chamou todas as faixas de VBR, e o Pro Tools preenche as importações de VBR em 0,4% (7,5 s de silêncio em um arquivo de 31 minutos).
+- O áudio multicanal é reordenado para a ordem dos filmes do Pro Tools (L C R Ls Rs LFE).
 
-## Install
+## Instalar
 
-1. Quit Pro Tools.
-2. Download `pt-ffmpeg-bridge-setup-<version>.exe` from
-   [Releases](https://github.com/Proveyron/pt-ffmpeg-bridge/releases) and run it (it asks for admin rights).
-   The installer is not code-signed, so SmartScreen may warn: choose *More info → Run anyway*.
-3. Start Pro Tools and import as usual (**File → Import → Audio**). FLAC, OGG, Opus, … now convert.
+1. Saia do Pro Tools.
+2. Baixe `pt-ffmpeg-bridge-setup-<version>.exe` de
+[Releases](https://github.com/Proveyron/pt-ffmpeg-bridge/releases) e execute-o (pede direitos de administrador). O instalador não é assinado por código, portanto o SmartScreen pode avisar: escolha *Mais informações → Executar mesmo assim*.
+3. Inicie o Pro Tools e importe normalmente (**Arquivo → Importar → Áudio**). FLAC, OGG, Opus,… agora converta.
 
-Setup installs the bridge and a bundled FFmpeg (unmodified LGPL build from
-[BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds)) into `C:\Program Files\pt-ffmpeg-bridge`,
-backs up Avid's helper as `QuickTimeServer\ProToolsQuickTimeServer.orig.exe` and puts the bridge in its
-place. Uninstalling from **Apps & Features** restores Avid's original. QuickTime 7 is no longer needed
-and can be uninstalled.
+A instalação instala a ponte e um FFmpeg empacotado (compilação LGPL não modificada de [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) ) em `C:\Program Files\pt-ffmpeg-bridge `, faz backup do auxiliar do Avid como ` QuickTimeServer\ProToolsQuickTimeServer.orig.exe` e coloca a ponte em seu lugar. A desinstalação de **Apps e recursos** restaura o original do Avid. O QuickTime 7 não é mais necessário e pode ser desinstalado.
 
-Silent install: `pt-ffmpeg-bridge-setup-<version>.exe /VERYSILENT`, plus `/PTDIR="D:\Avid\Pro Tools"` for a
-non-default Pro Tools folder.
+Instalação silenciosa: `pt-ffmpeg-bridge-setup-<version>.exe /VERYSILENT `, mais `/PTDIR="D:\Avid\Pro Tools"` para uma pasta Pro Tools não padrão.
 
-Requirements: Windows 10/11 x64 and a Pro Tools version that ships
-`QuickTimeServer\ProToolsQuickTimeServer.exe` (Pro Tools 12.x for Windows).
+Requisitos: Windows 10/11 x64 e uma versão Pro Tools fornecida `QuickTimeServer\ProToolsQuickTimeServer.exe` (Pro Tools 12.x para Windows).
 
-### Configuration
+### Configuração
 
-The installer writes `QuickTimeServer\bridge.json`:
+O instalador escreve `QuickTimeServer\bridge.json`:
 
 ```json
 { "ffmpegPath": "C:\\...\\ffmpeg.exe", "ffprobePath": "C:\\...\\ffprobe.exe", "exactLengths": true, "debugLog": false }
 ```
 
-- `exactLengths: false` reports every track as VBR like QuickTime did (imports get a silent 0.4% tail).
-- `debugLog: true` logs every request and reply.
+- `exactLengths: false` relata todas as faixas como VBR, como o QuickTime fez (as importações recebem uma cauda silenciosa de 0,4%).
+- `debugLog: true` registra todas as solicitações e respostas.
 
-Logs: `%LOCALAPPDATA%\pt-ffmpeg-bridge\logs`.
+Registros: `%LOCALAPPDATA%\pt-ffmpeg-bridge\logs`.
 
-## Build
+## Construir
 
-Needs Pro Tools installed (the protocol schema is read from its helper), .NET 8 SDK, Python 3 with
-`protobuf`, and Inno Setup 6 (`winget install JRSoftware.InnoSetup`).
+Precisa do Pro Tools instalado (o esquema do protocolo é lido em seu auxiliar),.NET 8 SDK, Python 3 com `protobuf ` e Inno Setup 6 ( ` winget install JRSoftware.InnoSetup` ).
 
 ```powershell
-.\build-installer.ps1 -Version 0.1.0   # tests, publish, fetch pinned FFmpeg (SHA-256 checked), build build\out\*-setup-*.exe
+.\build-installer.ps1 -Version 0.1.0 # tests, publish, fetch pinned FFmpeg (SHA-256 checked), build build\out\*-setup-*.exe
 ```
 
-The schema extracted to `proto/QuickTimeWrapper.proto` comes from Avid's binary, so it is generated on the
-build machine and never committed. Development loop without the installer:
+O esquema extraído para `proto/QuickTimeWrapper.proto` vem do binário do Avid, portanto é gerado na máquina de construção e nunca confirmado. Loop de desenvolvimento sem o instalador:
 
 ```powershell
 python tools\extract_proto.py
 dotnet test
 dotnet publish src\Bridge.Server -c Release -o dist
-.\install.ps1      # installs dist\ using FFmpeg from PATH; .\uninstall.ps1 restores Avid's helper
+.\install.ps1 # installs dist\ using FFmpeg from PATH; .\uninstall.ps1 restores Avid's helper
 ```
 
-The test tools need `pip install protobuf pywin32 numpy` (and `frida` for `trace_server.py`).
+As ferramentas de teste precisam de `pip install protobuf pywin32 numpy ` (e ` frida ` para ` trace_server.py` ).
 
-## Verify without Pro Tools
+## Verifique sem Pro Tools
 
-`tools/dipc_client.py` plays Pro Tools' role (same handshake and call sequence) against any server exe;
-`tools/verify_server.py` runs it over a set of files and compares the PCM with a direct FFmpeg decode:
+`tools/dipc_client.py ` desempenha o papel do Pro Tools (mesmo handshake e sequência de chamadas) contra qualquer exe de servidor; ` tools/verify_server.py` executa-o em um conjunto de arquivos e compara o PCM com uma decodificação direta do FFmpeg:
 
 ```powershell
 python tools\verify_server.py dist\ProToolsQuickTimeServer.exe testmedia\*
 ```
 
-## Limitations
+## Limitações
 
-- Audio only. Video decoding calls (used by the Video Engine for QuickTime movies) are answered with
-  errors, so importing *video* from .mov files needs another path once QuickTime is removed. Importing
-  the *audio* of a video file works.
-- QuickTime export (Bounce to QuickTime) is not implemented.
-- Files without a stated length (raw ADTS `.aac`, MP3 without a Xing/LAME header) keep a short silent
-  tail, because their duration is only an estimate. Pro Tools reads WAV, AIFF and MP3 natively anyway.
+- Apenas áudio. As chamadas de decodificação de vídeo (usadas pelo Video Engine para filmes QuickTime) são atendidas com
+erros, portanto, a importação de *vídeo * de arquivos.mov precisa de outro caminho depois que o QuickTime for removido. Importar o *áudio* de um arquivo de vídeo funciona.
+- A exportação do QuickTime (Bounce to QuickTime) não está implementada.
+- Arquivos sem comprimento declarado (ADTS bruto `.aac`, MP3 sem cabeçalho Xing/LAME) mantêm um breve silêncio
+cauda, porque sua duração é apenas uma estimativa. O Pro Tools lê WAV, AIFF e MP3 nativamente de qualquer maneira.
 
-## Project layout
+## Layout do projeto
 
 ```
-src/Bridge.Protocol   DIPC framing, named pipes, shared memory, protobuf messages (generated)
-src/Bridge.Decode     ffprobe probing, ffmpeg PCM cache, channel selection
-src/Bridge.Server     ProToolsQuickTimeServer.exe: method handlers
-installer/            Inno Setup script (build-installer.ps1 builds the single setup exe)
-tests/Bridge.Tests    unit tests (framing checked against captured Pro Tools traffic)
-tools/                schema extractor, DIPC test client, end-to-end verifier, Frida traffic tracer
+src/Bridge.Protocol DIPC framing, named pipes, shared memory, protobuf messages (generated)
+src/Bridge.Decode ffprobe probing, ffmpeg PCM cache, channel selection
+src/Bridge.Server ProToolsQuickTimeServer.exe: method handlers
+installer/ Inno Setup script (build-installer.ps1 builds the single setup exe)
+tests/Bridge.Tests unit tests (framing checked against captured Pro Tools traffic)
+tools/ schema extractor, DIPC test client, end-to-end verifier, Frida traffic tracer
 ```
 
-Not affiliated with or endorsed by Avid Technology or Apple. "Pro Tools" and "QuickTime" are trademarks
-of their respective owners; this project exists for interoperability.
+Não afiliado ou endossado pela Avid Technology ou Apple. "Pro Tools" e "QuickTime" são marcas registradas de seus respectivos proprietários; este projeto existe para interoperabilidade.
